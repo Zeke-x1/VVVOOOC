@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vocabulary – TEST</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #090e18;
+      --card: #1a1a2e;
+      --accent: #7c3aed;
+      --accent2: #06b6d4;
+      --correct: #22c55e;
+      --wrong: #ef4444;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #2d2d4e;
+      --input-bg: #12122a;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 16px 40px;
+    }
+
+    /* ── Header ── */
+    header {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0 20px;
+    }
+    .logo {
+      font-size: 1.1rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stats {
+      display: flex;
+      gap: 18px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .stats span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .stats b { font-size: 1.1rem; color: var(--text); }
+
+    /* ── Progress Bar ── */
+    .progress-wrap {
+      width: 100%;
+      max-width: 680px;
+      background: var(--border);
+      border-radius: 999px;
+      height: 6px;
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* ── Mode Toggle ── */
+    .mode-tabs {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .mode-tab {
+      flex: 1;
+      padding: 8px 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mode-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* ── Main Card ── */
+    .card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 48px 40px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 180px; height: 180px;
+      background: radial-gradient(circle, rgba(124,58,237,0.15), transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ── Question Section ── */
+    .question-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .word-counter {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .thai-word {
+      font-size: clamp(2.2rem, 8vw, 3.4rem);
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #fff 30%, var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .phonetic {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-style: italic;
+    }
+    .part-of-speech {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      color: var(--accent2);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 36px;
+    }
+
+    /* ── Input Section ── */
+    .input-row {
+      width: 100%;
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    #answer-input {
+      flex: 1;
+      background: var(--input-bg);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 1.05rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+    #answer-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.18);
+    }
+    #answer-input.correct { border-color: var(--correct); box-shadow: 0 0 0 3px rgba(34,197,94,0.18); }
+    #answer-input.wrong   { border-color: var(--wrong);   box-shadow: 0 0 0 3px rgba(239,68,68,0.18); }
+
+    .btn-check {
+      padding: 14px 24px;
+      background: linear-gradient(135deg, var(--accent), #9333ea);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+    .btn-check:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-check:active { transform: translateY(0); }
+
+    /* ── Feedback Banner ── */
+    .feedback {
+      width: 100%;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: center;
+      display: none;
+      animation: popIn 0.25s ease;
+      margin-bottom: 10px;
+    }
+    .feedback.correct { background: rgba(34,197,94,0.15); border: 1px solid var(--correct); color: var(--correct); display: block; }
+    .feedback.wrong   { background: rgba(239,68,68,0.12);  border: 1px solid var(--wrong);  color: #fca5a5; display: block; }
+
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+
+    /* ── Action Buttons Row ── */
+    .btn-row {
+      width: 100%;
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .btn-skip, .btn-hint, .btn-next {
+      flex: 1;
+      padding: 11px 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-skip { background: transparent; color: var(--muted); }
+    .btn-hint { background: rgba(6,182,212,0.1); border-color: var(--accent2); color: var(--accent2); }
+    .btn-next { background: rgba(124,58,237,0.15); border-color: var(--accent); color: #c4b5fd; display: none; }
+    .btn-skip:hover { background: rgba(255,255,255,0.05); }
+    .btn-hint:hover { background: rgba(6,182,212,0.18); }
+    .btn-next:hover { background: rgba(124,58,237,0.25); }
+
+    /* ── Score Screen ── */
+    #score-screen {
+      display: none;
+      width: 100%;
+      max-width: 680px;
+    }
+    .score-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 48px 40px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+    .score-emoji { font-size: 4rem; margin-bottom: 16px; }
+    .score-title { font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; }
+    .score-sub   { color: var(--muted); margin-bottom: 32px; }
+    .score-grid  {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .score-item {
+      background: var(--input-bg);
+      border-radius: 12px;
+      padding: 20px 10px;
+    }
+    .score-item .num { font-size: 2rem; font-weight: 800; }
+    .score-item .lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+    .num.green { color: var(--correct); }
+    .num.red   { color: var(--wrong); }
+    .num.blue  { color: var(--accent2); }
+    .btn-restart {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--accent), #9333ea);
+      border: none;
+      border-radius: 14px;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-restart:hover { opacity: 0.88; }
+
+    /* ── Missed Words ── */
+    .missed-list {
+      margin-top: 24px;
+      text-align: left;
+    }
+    .missed-list h3 { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+    .missed-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: rgba(239,68,68,0.07);
+      border: 1px solid rgba(239,68,68,0.2);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+    }
+    .missed-thai { color: var(--muted); }
+    .missed-en   { color: #fca5a5; font-weight: 600; }
+
+    /* ── Responsive ── */
+    @media (max-width: 480px) {
+      .card { padding: 36px 20px 28px; }
+      .btn-row { flex-wrap: wrap; }
+      .btn-skip, .btn-hint { flex: 1 1 calc(50% - 5px); }
+      .btn-next { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="logo">📚 Oxford 3K · Thai</div>
+  <div class="stats">
+    <span><b id="stat-correct">0</b>Correct</span>
+    <span><b id="stat-wrong">0</b>Wrong</span>
+    <span><b id="stat-left">–</b>Left</span>
+  </div>
+</header>
+
+<!-- ══ PROGRESS ══ -->
+<div class="progress-wrap">
+  <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+</div>
+
+<!-- ══ MODE TABS ══ -->
+<div class="mode-tabs">
+  <button class="mode-tab active" onclick="setMode('thai-to-en')">🇹🇭 Thai → English</button>
+  <button class="mode-tab"        onclick="setMode('en-to-thai')">🇬🇧 English → Thai</button>
+  <button class="mode-tab"        onclick="setMode('shuffle')">🔀 Shuffle</button>
+</div>
+
+<!-- ══ QUIZ CARD ══ -->
+<div class="card" id="quiz-card">
+  <div class="question-label" id="question-label">What is the English word?</div>
+  <div class="word-counter" id="word-counter">Word 1 of 100</div>
+  <div class="thai-word"    id="display-word">กำลังโหลด...</div>
+  <div class="phonetic"     id="phonetic-hint" style="display:none"></div>
+  <div class="part-of-speech" id="pos-badge">noun</div>
+
+  <div class="input-row">
+    <input id="answer-input" type="text" placeholder="Type your answer…" autocomplete="off" autocorrect="off" spellcheck="false"/>
+    <button class="btn-check" onclick="checkAnswer()">Check ↵</button>
+  </div>
+
+  <div class="feedback" id="feedback"></div>
+
+  <div class="btn-row">
+    <button class="btn-skip" onclick="skipWord()">⏭ Skip</button>
+    <button class="btn-hint" onclick="showHint()">💡 Hint</button>
+    <button class="btn-next" id="btn-next" onclick="nextWord()">Next Word →</button>
+  </div>
+</div>
+
+<!-- ══ SCORE SCREEN ══ -->
+<div id="score-screen">
+  <div class="score-card">
+    <div class="score-emoji" id="score-emoji">🎉</div>
+    <div class="score-title">Session Complete!</div>
+    <div class="score-sub"  id="score-sub">Here's how you did:</div>
+    <div class="score-grid">
+      <div class="score-item"><div class="num green" id="sc-correct">0</div><div class="lbl">Correct</div></div>
+      <div class="score-item"><div class="num red"   id="sc-wrong">0</div><div class="lbl">Wrong</div></div>
+      <div class="score-item"><div class="num blue"  id="sc-pct">0%</div><div class="lbl">Score</div></div>
+    </div>
+    <div class="missed-list" id="missed-list"></div>
+    <button class="btn-restart" onclick="restart()">🔄 Practice Again</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  VOCABULARY DATA  –  Oxford 3000 (Thai translations)
+//  Format: { en, thai, pos, phonetic }
+// ════════════════════════════════════════════════════════
+const ALL_WORDS = [
+  // A
+  {en:"ability",thai:"ความสามารถ",pos:"noun",phonetic:"/əˈbɪlɪti/"},
+  {en:"above",thai:"เหนือ / ข้างบน",pos:"prep/adv",phonetic:"/əˈbʌv/"},
+  {en:"abroad",thai:"ต่างประเทศ",pos:"adv",phonetic:"/əˈbrɔːd/"},
+  {en:"absence",thai:"การขาด / การไม่อยู่",pos:"noun",phonetic:"/ˈæbsəns/"},
+  {en:"accept",thai:"ยอมรับ",pos:"verb",phonetic:"/əkˈsept/"},
+  {en:"accident",thai:"อุบัติเหตุ",pos:"noun",phonetic:"/ˈæksɪdənt/"},
+  {en:"account",thai:"บัญชี / เรื่องราว",pos:"noun",phonetic:"/əˈkaʊnt/"},
+  {en:"achieve",thai:"บรรลุ / ทำสำเร็จ",pos:"verb",phonetic:"/əˈtʃiːv/"},
+  {en:"act",thai:"กระทำ / การกระทำ",pos:"verb/noun",phonetic:"/ækt/"},
+  {en:"action",thai:"การกระทำ",pos:"noun",phonetic:"/ˈækʃn/"},
+  {en:"add",thai:"เพิ่ม / บวก",pos:"verb",phonetic:"/æd/"},
+  {en:"address",thai:"ที่อยู่",pos:"noun",phonetic:"/ˈædres/"},
+  {en:"adult",thai:"ผู้ใหญ่",pos:"noun",phonetic:"/ˈædʌlt/"},
+  {en:"advice",thai:"คำแนะนำ",pos:"noun",phonetic:"/ədˈvaɪs/"},
+  {en:"afford",thai:"มีเงินพอ / สามารถซื้อได้",pos:"verb",phonetic:"/əˈfɔːrd/"},
+  {en:"afraid",thai:"กลัว",pos:"adj",phonetic:"/əˈfreɪd/"},
+  {en:"age",thai:"อายุ",pos:"noun",phonetic:"/eɪdʒ/"},
+  {en:"agree",thai:"เห็นด้วย",pos:"verb",phonetic:"/əˈɡriː/"},
+  {en:"air",thai:"อากาศ",pos:"noun",phonetic:"/er/"},
+  {en:"alone",thai:"คนเดียว / โดดเดี่ยว",pos:"adj/adv",phonetic:"/əˈloʊn/"},
+  {en:"already",thai:"แล้ว / เรียบร้อยแล้ว",pos:"adv",phonetic:"/ɔːlˈredi/"},
+  {en:"always",thai:"เสมอ / ตลอดเวลา",pos:"adv",phonetic:"/ˈɔːlweɪz/"},
+  {en:"angry",thai:"โกรธ",pos:"adj",phonetic:"/ˈæŋɡri/"},
+  {en:"animal",thai:"สัตว์",pos:"noun",phonetic:"/ˈænɪml/"},
+  {en:"answer",thai:"คำตอบ",pos:"noun/verb",phonetic:"/ˈænsər/"},
+  {en:"appear",thai:"ปรากฏ",pos:"verb",phonetic:"/əˈpɪr/"},
+  {en:"area",thai:"พื้นที่",pos:"noun",phonetic:"/ˈeriə/"},
+  {en:"argue",thai:"โต้เถียง",pos:"verb",phonetic:"/ˈɑːrɡjuː/"},
+  {en:"arm",thai:"แขน",pos:"noun",phonetic:"/ɑːrm/"},
+  {en:"arrive",thai:"มาถึง",pos:"verb",phonetic:"/əˈraɪv/"},
+  {en:"ask",thai:"ถาม",pos:"verb",phonetic:"/æsk/"},
+  {en:"attention",thai:"ความสนใจ",pos:"noun",phonetic:"/əˈtenʃn/"},
+  {en:"avoid",thai:"หลีกเลี่ยง",pos:"verb",phonetic:"/əˈvɔɪd/"},
+  // B
+  {en:"baby",thai:"ทารก",pos:"noun",phonetic:"/ˈbeɪbi/"},
+  {en:"back",thai:"ด้านหลัง / กลับ",pos:"noun/adv",phonetic:"/bæk/"},
+  {en:"bad",thai:"แย่ / ไม่ดี",pos:"adj",phonetic:"/bæd/"},
+  {en:"bank",thai:"ธนาคาร",pos:"noun",phonetic:"/bæŋk/"},
+  {en:"beautiful",thai:"สวยงาม",pos:"adj",phonetic:"/ˈbjuːtɪfl/"},
+  {en:"because",thai:"เพราะ",pos:"conj",phonetic:"/bɪˈkɔːz/"},
+  {en:"become",thai:"กลายเป็น",pos:"verb",phonetic:"/bɪˈkʌm/"},
+  {en:"before",thai:"ก่อน",pos:"prep/conj",phonetic:"/bɪˈfɔːr/"},
+  {en:"begin",thai:"เริ่ม",pos:"verb",phonetic:"/bɪˈɡɪn/"},
+  {en:"believe",thai:"เชื่อ",pos:"verb",phonetic:"/bɪˈliːv/"},
+  {en:"better",thai:"ดีกว่า",pos:"adj/adv",phonetic:"/ˈbetər/"},
+  {en:"between",thai:"ระหว่าง",pos:"prep",phonetic:"/bɪˈtwiːn/"},
+  {en:"big",thai:"ใหญ่",pos:"adj",phonetic:"/bɪɡ/"},
+  {en:"book",thai:"หนังสือ",pos:"noun",phonetic:"/bʊk/"},
+  {en:"both",thai:"ทั้งสอง",pos:"det/pron",phonetic:"/boʊθ/"},
+  {en:"break",thai:"หัก / ทำแตก",pos:"verb",phonetic:"/breɪk/"},
+  {en:"bring",thai:"นำมา",pos:"verb",phonetic:"/brɪŋ/"},
+  {en:"build",thai:"สร้าง",pos:"verb",phonetic:"/bɪld/"},
+  {en:"business",thai:"ธุรกิจ",pos:"noun",phonetic:"/ˈbɪznɪs/"},
+  {en:"buy",thai:"ซื้อ",pos:"verb",phonetic:"/baɪ/"},
+  // C
+  {en:"call",thai:"โทรหา / เรียก",pos:"verb",phonetic:"/kɔːl/"},
+  {en:"car",thai:"รถยนต์",pos:"noun",phonetic:"/kɑːr/"},
+  {en:"care",thai:"ดูแล / ใส่ใจ",pos:"verb/noun",phonetic:"/ker/"},
+  {en:"cause",thai:"สาเหตุ",pos:"noun/verb",phonetic:"/kɔːz/"},
+  {en:"certain",thai:"แน่ใจ / บางอย่าง",pos:"adj",phonetic:"/ˈsɜːrtn/"},
+  {en:"change",thai:"เปลี่ยน",pos:"verb/noun",phonetic:"/tʃeɪndʒ/"},
+  {en:"character",thai:"ตัวละคร / บุคลิก",pos:"noun",phonetic:"/ˈkærəktər/"},
+  {en:"child",thai:"เด็ก",pos:"noun",phonetic:"/tʃaɪld/"},
+  {en:"choose",thai:"เลือก",pos:"verb",phonetic:"/tʃuːz/"},
+  {en:"city",thai:"เมือง",pos:"noun",phonetic:"/ˈsɪti/"},
+  {en:"clean",thai:"สะอาด",pos:"adj/verb",phonetic:"/kliːn/"},
+  {en:"clear",thai:"ชัดเจน",pos:"adj",phonetic:"/klɪr/"},
+  {en:"close",thai:"ปิด / ใกล้",pos:"verb/adj",phonetic:"/kloʊz/"},
+  {en:"cold",thai:"เย็น / หนาว",pos:"adj",phonetic:"/koʊld/"},
+  {en:"come",thai:"มา",pos:"verb",phonetic:"/kʌm/"},
+  {en:"common",thai:"ธรรมดา / ทั่วไป",pos:"adj",phonetic:"/ˈkɒmən/"},
+  {en:"community",thai:"ชุมชน",pos:"noun",phonetic:"/kəˈmjuːnɪti/"},
+  {en:"compare",thai:"เปรียบเทียบ",pos:"verb",phonetic:"/kəmˈper/"},
+  {en:"computer",thai:"คอมพิวเตอร์",pos:"noun",phonetic:"/kəmˈpjuːtər/"},
+  {en:"consider",thai:"พิจารณา",pos:"verb",phonetic:"/kənˈsɪdər/"},
+  {en:"continue",thai:"ดำเนินต่อ",pos:"verb",phonetic:"/kənˈtɪnjuː/"},
+  {en:"control",thai:"ควบคุม",pos:"verb/noun",phonetic:"/kənˈtroʊl/"},
+  {en:"cost",thai:"ราคา / ค่าใช้จ่าย",pos:"noun/verb",phonetic:"/kɔːst/"},
+  {en:"country",thai:"ประเทศ",pos:"noun",phonetic:"/ˈkʌntri/"},
+  {en:"course",thai:"หลักสูตร / แน่นอน",pos:"noun",phonetic:"/kɔːrs/"},
+  {en:"create",thai:"สร้าง / สร้างสรรค์",pos:"verb",phonetic:"/kriˈeɪt/"},
+  {en:"cut",thai:"ตัด",pos:"verb",phonetic:"/kʌt/"},
+  // D
+  {en:"danger",thai:"อันตราย",pos:"noun",phonetic:"/ˈdeɪndʒər/"},
+  {en:"dark",thai:"มืด",pos:"adj",phonetic:"/dɑːrk/"},
+  {en:"day",thai:"วัน",pos:"noun",phonetic:"/deɪ/"},
+  {en:"dead",thai:"ตาย / เสียชีวิต",pos:"adj",phonetic:"/ded/"},
+  {en:"decide",thai:"ตัดสินใจ",pos:"verb",phonetic:"/dɪˈsaɪd/"},
+  {en:"describe",thai:"อธิบาย / บรรยาย",pos:"verb",phonetic:"/dɪˈskraɪb/"},
+  {en:"develop",thai:"พัฒนา",pos:"verb",phonetic:"/dɪˈveləp/"},
+  {en:"different",thai:"แตกต่าง",pos:"adj",phonetic:"/ˈdɪfrənt/"},
+  {en:"difficult",thai:"ยาก",pos:"adj",phonetic:"/ˈdɪfɪkəlt/"},
+  {en:"discuss",thai:"พูดคุย / อภิปราย",pos:"verb",phonetic:"/dɪˈskʌs/"},
+  {en:"door",thai:"ประตู",pos:"noun",phonetic:"/dɔːr/"},
+  {en:"dream",thai:"ความฝัน / ฝัน",pos:"noun/verb",phonetic:"/driːm/"},
+  {en:"drink",thai:"ดื่ม",pos:"verb",phonetic:"/drɪŋk/"},
+  {en:"drive",thai:"ขับรถ",pos:"verb",phonetic:"/draɪv/"},
+  // E
+  {en:"early",thai:"เช้า / แต่เนิ่นๆ",pos:"adj/adv",phonetic:"/ˈɜːrli/"},
+  {en:"east",thai:"ทิศตะวันออก",pos:"noun",phonetic:"/iːst/"},
+  {en:"easy",thai:"ง่าย",pos:"adj",phonetic:"/ˈiːzi/"},
+  {en:"eat",thai:"กิน",pos:"verb",phonetic:"/iːt/"},
+  {en:"economy",thai:"เศรษฐกิจ",pos:"noun",phonetic:"/ɪˈkɒnəmi/"},
+  {en:"education",thai:"การศึกษา",pos:"noun",phonetic:"/ˌedʒuˈkeɪʃn/"},
+  {en:"effect",thai:"ผล / ผลกระทบ",pos:"noun",phonetic:"/ɪˈfekt/"},
+  {en:"enough",thai:"เพียงพอ",pos:"det/pron",phonetic:"/ɪˈnʌf/"},
+  {en:"environment",thai:"สิ่งแวดล้อม",pos:"noun",phonetic:"/ɪnˈvaɪrənmənt/"},
+  {en:"especially",thai:"โดยเฉพาะ",pos:"adv",phonetic:"/ɪˈspeʃəli/"},
+  {en:"even",thai:"แม้กระทั่ง / เท่ากัน",pos:"adv/adj",phonetic:"/ˈiːvn/"},
+  {en:"example",thai:"ตัวอย่าง",pos:"noun",phonetic:"/ɪɡˈzɑːmpl/"},
+  {en:"expect",thai:"คาดหวัง",pos:"verb",phonetic:"/ɪkˈspekt/"},
+  {en:"experience",thai:"ประสบการณ์",pos:"noun",phonetic:"/ɪkˈspɪriəns/"},
+  {en:"explain",thai:"อธิบาย",pos:"verb",phonetic:"/ɪkˈspleɪn/"},
+  {en:"eye",thai:"ตา",pos:"noun",phonetic:"/aɪ/"},
+  // F
+  {en:"face",thai:"ใบหน้า",pos:"noun",phonetic:"/feɪs/"},
+  {en:"fact",thai:"ข้อเท็จจริง",pos:"noun",phonetic:"/fækt/"},
+  {en:"fall",thai:"ล้ม / ตก",pos:"verb",phonetic:"/fɔːl/"},
+  {en:"family",thai:"ครอบครัว",pos:"noun",phonetic:"/ˈfæməli/"},
+  {en:"far",thai:"ไกล",pos:"adv/adj",phonetic:"/fɑːr/"},
+  {en:"fast",thai:"เร็ว",pos:"adj/adv",phonetic:"/fæst/"},
+  {en:"feel",thai:"รู้สึก",pos:"verb",phonetic:"/fiːl/"},
+  {en:"fight",thai:"ต่อสู้",pos:"verb/noun",phonetic:"/faɪt/"},
+  {en:"find",thai:"หา / พบ",pos:"verb",phonetic:"/faɪnd/"},
+  {en:"finish",thai:"เสร็จสิ้น",pos:"verb",phonetic:"/ˈfɪnɪʃ/"},
+  {en:"follow",thai:"ติดตาม",pos:"verb",phonetic:"/ˈfɒloʊ/"},
+  {en:"food",thai:"อาหาร",pos:"noun",phonetic:"/fuːd/"},
+  {en:"forget",thai:"ลืม",pos:"verb",phonetic:"/fərˈɡet/"},
+  {en:"free",thai:"อิสระ / ฟรี",pos:"adj",phonetic:"/friː/"},
+  {en:"friend",thai:"เพื่อน",pos:"noun",phonetic:"/frend/"},
+  {en:"future",thai:"อนาคต",pos:"noun",phonetic:"/ˈfjuːtʃər/"},
+  // G
+  {en:"game",thai:"เกม",pos:"noun",phonetic:"/ɡeɪm/"},
+  {en:"give",thai:"ให้",pos:"verb",phonetic:"/ɡɪv/"},
+  {en:"global",thai:"ทั่วโลก",pos:"adj",phonetic:"/ˈɡloʊbl/"},
+  {en:"goal",thai:"เป้าหมาย",pos:"noun",phonetic:"/ɡoʊl/"},
+  {en:"government",thai:"รัฐบาล",pos:"noun",phonetic:"/ˈɡʌvərnmənt/"},
+  {en:"great",thai:"ยอดเยี่ยม / ดีมาก",pos:"adj",phonetic:"/ɡreɪt/"},
+  {en:"grow",thai:"เติบโต",pos:"verb",phonetic:"/ɡroʊ/"},
+  // H
+  {en:"happen",thai:"เกิดขึ้น",pos:"verb",phonetic:"/ˈhæpən/"},
+  {en:"happy",thai:"มีความสุข",pos:"adj",phonetic:"/ˈhæpi/"},
+  {en:"hard",thai:"ยาก / แข็ง",pos:"adj",phonetic:"/hɑːrd/"},
+  {en:"health",thai:"สุขภาพ",pos:"noun",phonetic:"/helθ/"},
+  {en:"heart",thai:"หัวใจ",pos:"noun",phonetic:"/hɑːrt/"},
+  {en:"help",thai:"ช่วย",pos:"verb/noun",phonetic:"/help/"},
+  {en:"history",thai:"ประวัติศาสตร์",pos:"noun",phonetic:"/ˈhɪstri/"},
+  {en:"home",thai:"บ้าน",pos:"noun",phonetic:"/hoʊm/"},
+  {en:"hope",thai:"หวัง / ความหวัง",pos:"verb/noun",phonetic:"/hoʊp/"},
+  {en:"house",thai:"บ้าน",pos:"noun",phonetic:"/haʊs/"},
+  {en:"human",thai:"มนุษย์",pos:"noun/adj",phonetic:"/ˈhjuːmən/"},
+  // I
+  {en:"idea",thai:"ความคิด / ไอเดีย",pos:"noun",phonetic:"/aɪˈdiːə/"},
+  {en:"important",thai:"สำคัญ",pos:"adj",phonetic:"/ɪmˈpɔːrtnt/"},
+  {en:"include",thai:"รวมถึง",pos:"verb",phonetic:"/ɪnˈkluːd/"},
+  {en:"increase",thai:"เพิ่มขึ้น",pos:"verb/noun",phonetic:"/ɪnˈkriːs/"},
+  {en:"information",thai:"ข้อมูล",pos:"noun",phonetic:"/ˌɪnfəˈmeɪʃn/"},
+  {en:"interest",thai:"ความสนใจ",pos:"noun",phonetic:"/ˈɪntrəst/"},
+  {en:"international",thai:"นานาชาติ",pos:"adj",phonetic:"/ˌɪntərˈnæʃnəl/"},
+  {en:"issue",thai:"ปัญหา / ประเด็น",pos:"noun",phonetic:"/ˈɪʃuː/"},
+  // J
+  {en:"job",thai:"งาน",pos:"noun",phonetic:"/dʒɒb/"},
+  {en:"join",thai:"เข้าร่วม",pos:"verb",phonetic:"/dʒɔɪn/"},
+  {en:"journey",thai:"การเดินทาง",pos:"noun",phonetic:"/ˈdʒɜːrni/"},
+  {en:"judge",thai:"ตัดสิน",pos:"verb/noun",phonetic:"/dʒʌdʒ/"},
+  // K
+  {en:"keep",thai:"เก็บ / รักษา",pos:"verb",phonetic:"/kiːp/"},
+  {en:"kind",thai:"ใจดี / ประเภท",pos:"adj/noun",phonetic:"/kaɪnd/"},
+  {en:"know",thai:"รู้",pos:"verb",phonetic:"/noʊ/"},
+  {en:"knowledge",thai:"ความรู้",pos:"noun",phonetic:"/ˈnɒlɪdʒ/"},
+  // L
+  {en:"language",thai:"ภาษา",pos:"noun",phonetic:"/ˈlæŋɡwɪdʒ/"},
+  {en:"large",thai:"ใหญ่โต",pos:"adj",phonetic:"/lɑːrdʒ/"},
+  {en:"late",thai:"สาย / ล่าช้า",pos:"adj/adv",phonetic:"/leɪt/"},
+  {en:"laugh",thai:"หัวเราะ",pos:"verb",phonetic:"/læf/"},
+  {en:"learn",thai:"เรียนรู้",pos:"verb",phonetic:"/lɜːrn/"},
+  {en:"leave",thai:"ออกจาก",pos:"verb",phonetic:"/liːv/"},
+  {en:"letter",thai:"จดหมาย / ตัวอักษร",pos:"noun",phonetic:"/ˈletər/"},
+  {en:"level",thai:"ระดับ",pos:"noun",phonetic:"/ˈlevl/"},
+  {en:"life",thai:"ชีวิต",pos:"noun",phonetic:"/laɪf/"},
+  {en:"light",thai:"แสง / สว่าง",pos:"noun/adj",phonetic:"/laɪt/"},
+  {en:"like",thai:"ชอบ",pos:"verb",phonetic:"/laɪk/"},
+  {en:"listen",thai:"ฟัง",pos:"verb",phonetic:"/ˈlɪsn/"},
+  {en:"little",thai:"เล็ก / น้อย",pos:"adj",phonetic:"/ˈlɪtl/"},
+  {en:"live",thai:"อาศัยอยู่",pos:"verb",phonetic:"/lɪv/"},
+  {en:"look",thai:"มอง / ดู",pos:"verb",phonetic:"/lʊk/"},
+  {en:"lose",thai:"แพ้ / เสีย",pos:"verb",phonetic:"/luːz/"},
+  {en:"love",thai:"รัก",pos:"verb/noun",phonetic:"/lʌv/"},
+  {en:"lucky",thai:"โชคดี",pos:"adj",phonetic:"/ˈlʌki/"},
+  // M
+  {en:"make",thai:"ทำ / สร้าง",pos:"verb",phonetic:"/meɪk/"},
+  {en:"mean",thai:"หมายถึง",pos:"verb",phonetic:"/miːn/"},
+  {en:"meet",thai:"พบ",pos:"verb",phonetic:"/miːt/"},
+  {en:"mind",thai:"จิตใจ",pos:"noun",phonetic:"/maɪnd/"},
+  {en:"money",thai:"เงิน",pos:"noun",phonetic:"/ˈmʌni/"},
+  {en:"month",thai:"เดือน",pos:"noun",phonetic:"/mʌnθ/"},
+  {en:"move",thai:"เคลื่อนที่",pos:"verb",phonetic:"/muːv/"},
+  {en:"music",thai:"ดนตรี",pos:"noun",phonetic:"/ˈmjuːzɪk/"},
+  // N
+  {en:"name",thai:"ชื่อ",pos:"noun",phonetic:"/neɪm/"},
+  {en:"nature",thai:"ธรรมชาติ",pos:"noun",phonetic:"/ˈneɪtʃər/"},
+  {en:"need",thai:"ต้องการ",pos:"verb/noun",phonetic:"/niːd/"},
+  {en:"never",thai:"ไม่เคย",pos:"adv",phonetic:"/ˈnevər/"},
+  {en:"news",thai:"ข่าว",pos:"noun",phonetic:"/njuːz/"},
+  {en:"night",thai:"กลางคืน",pos:"noun",phonetic:"/naɪt/"},
+  {en:"north",thai:"ทิศเหนือ",pos:"noun",phonetic:"/nɔːrθ/"},
+  {en:"notice",thai:"สังเกต",pos:"verb",phonetic:"/ˈnoʊtɪs/"},
+  // O
+  {en:"offer",thai:"เสนอ",pos:"verb/noun",phonetic:"/ˈɒfər/"},
+  {en:"office",thai:"สำนักงาน",pos:"noun",phonetic:"/ˈɒfɪs/"},
+  {en:"open",thai:"เปิด",pos:"verb/adj",phonetic:"/ˈoʊpən/"},
+  {en:"order",thai:"สั่ง / คำสั่ง",pos:"verb/noun",phonetic:"/ˈɔːrdər/"},
+  {en:"own",thai:"เป็นเจ้าของ",pos:"verb/adj",phonetic:"/oʊn/"},
+  // P
+  {en:"pain",thai:"ความเจ็บปวด",pos:"noun",phonetic:"/peɪn/"},
+  {en:"parent",thai:"พ่อแม่",pos:"noun",phonetic:"/ˈperənt/"},
+  {en:"past",thai:"อดีต",pos:"noun/adj",phonetic:"/pæst/"},
+  {en:"pay",thai:"จ่าย",pos:"verb",phonetic:"/peɪ/"},
+  {en:"peace",thai:"สันติภาพ",pos:"noun",phonetic:"/piːs/"},
+  {en:"people",thai:"ผู้คน",pos:"noun",phonetic:"/ˈpiːpl/"},
+  {en:"place",thai:"สถานที่",pos:"noun",phonetic:"/pleɪs/"},
+  {en:"plan",thai:"แผน / วางแผน",pos:"noun/verb",phonetic:"/plæn/"},
+  {en:"play",thai:"เล่น",pos:"verb",phonetic:"/pleɪ/"},
+  {en:"point",thai:"จุด / ชี้",pos:"noun/verb",phonetic:"/pɔɪnt/"},
+  {en:"popular",thai:"ยอดนิยม",pos:"adj",phonetic:"/ˈpɒpjələr/"},
+  {en:"possible",thai:"เป็นไปได้",pos:"adj",phonetic:"/ˈpɒsəbl/"},
+  {en:"power",thai:"พลัง / อำนาจ",pos:"noun",phonetic:"/ˈpaʊər/"},
+  {en:"present",thai:"ปัจจุบัน / ของขวัญ",pos:"adj/noun",phonetic:"/ˈpreznt/"},
+  {en:"price",thai:"ราคา",pos:"noun",phonetic:"/praɪs/"},
+  {en:"problem",thai:"ปัญหา",pos:"noun",phonetic:"/ˈprɒbləm/"},
+  {en:"produce",thai:"ผลิต",pos:"verb",phonetic:"/prəˈdjuːs/"},
+  {en:"protect",thai:"ปกป้อง",pos:"verb",phonetic:"/prəˈtekt/"},
+  {en:"provide",thai:"ให้ / จัดหา",pos:"verb",phonetic:"/prəˈvaɪd/"},
+  {en:"put",thai:"วาง",pos:"verb",phonetic:"/pʊt/"},
+  // Q
+  {en:"question",thai:"คำถาม",pos:"noun",phonetic:"/ˈkwestʃən/"},
+  {en:"quickly",thai:"อย่างรวดเร็ว",pos:"adv",phonetic:"/ˈkwɪkli/"},
+  {en:"quiet",thai:"เงียบ",pos:"adj",phonetic:"/ˈkwaɪət/"},
+  // R
+  {en:"reach",thai:"ไปถึง / เอื้อม",pos:"verb",phonetic:"/riːtʃ/"},
+  {en:"read",thai:"อ่าน",pos:"verb",phonetic:"/riːd/"},
+  {en:"real",thai:"จริง",pos:"adj",phonetic:"/riːl/"},
+  {en:"reason",thai:"เหตุผล",pos:"noun",phonetic:"/ˈriːzn/"},
+  {en:"receive",thai:"รับ",pos:"verb",phonetic:"/rɪˈsiːv/"},
+  {en:"remember",thai:"จำ",pos:"verb",phonetic:"/rɪˈmembər/"},
+  {en:"require",thai:"ต้องการ / กำหนดให้",pos:"verb",phonetic:"/rɪˈkwaɪər/"},
+  {en:"rest",thai:"พักผ่อน",pos:"verb/noun",phonetic:"/rest/"},
+  {en:"result",thai:"ผลลัพธ์",pos:"noun",phonetic:"/rɪˈzʌlt/"},
+  {en:"return",thai:"กลับ",pos:"verb",phonetic:"/rɪˈtɜːrn/"},
+  {en:"right",thai:"ถูกต้อง / สิทธิ์",pos:"adj/noun",phonetic:"/raɪt/"},
+  {en:"rise",thai:"ขึ้น",pos:"verb",phonetic:"/raɪz/"},
+  {en:"road",thai:"ถนน",pos:"noun",phonetic:"/roʊd/"},
+  {en:"run",thai:"วิ่ง",pos:"verb",phonetic:"/rʌn/"},
+  // S
+  {en:"safe",thai:"ปลอดภัย",pos:"adj",phonetic:"/seɪf/"},
+  {en:"say",thai:"พูด",pos:"verb",phonetic:"/seɪ/"},
+  {en:"school",thai:"โรงเรียน",pos:"noun",phonetic:"/skuːl/"},
+  {en:"science",thai:"วิทยาศาสตร์",pos:"noun",phonetic:"/ˈsaɪəns/"},
+  {en:"search",thai:"ค้นหา",pos:"verb/noun",phonetic:"/sɜːrtʃ/"},
+  {en:"seem",thai:"ดูเหมือน",pos:"verb",phonetic:"/siːm/"},
+  {en:"sell",thai:"ขาย",pos:"verb",phonetic:"/sel/"},
+  {en:"send",thai:"ส่ง",pos:"verb",phonetic:"/send/"},
+  {en:"serious",thai:"จริงจัง",pos:"adj",phonetic:"/ˈsɪriəs/"},
+  {en:"share",thai:"แบ่งปัน",pos:"verb",phonetic:"/ʃer/"},
+  {en:"show",thai:"แสดง",pos:"verb/noun",phonetic:"/ʃoʊ/"},
+  {en:"sign",thai:"สัญลักษณ์ / เซ็น",pos:"noun/verb",phonetic:"/saɪn/"},
+  {en:"simple",thai:"ง่าย / เรียบง่าย",pos:"adj",phonetic:"/ˈsɪmpl/"},
+  {en:"situation",thai:"สถานการณ์",pos:"noun",phonetic:"/ˌsɪtʃuˈeɪʃn/"},
+  {en:"sleep",thai:"นอนหลับ",pos:"verb",phonetic:"/sliːp/"},
+  {en:"small",thai:"เล็ก",pos:"adj",phonetic:"/smɔːl/"},
+  {en:"smile",thai:"ยิ้ม",pos:"verb/noun",phonetic:"/smaɪl/"},
+  {en:"society",thai:"สังคม",pos:"noun",phonetic:"/səˈsaɪəti/"},
+  {en:"solve",thai:"แก้ปัญหา",pos:"verb",phonetic:"/sɒlv/"},
+  {en:"speak",thai:"พูด",pos:"verb",phonetic:"/spiːk/"},
+  {en:"special",thai:"พิเศษ",pos:"adj",phonetic:"/ˈspeʃl/"},
+  {en:"spend",thai:"ใช้จ่าย / ใช้เวลา",pos:"verb",phonetic:"/spend/"},
+  {en:"stand",thai:"ยืน",pos:"verb",phonetic:"/stænd/"},
+  {en:"start",thai:"เริ่ม",pos:"verb",phonetic:"/stɑːrt/"},
+  {en:"stay",thai:"อยู่",pos:"verb",phonetic:"/steɪ/"},
+  {en:"stop",thai:"หยุด",pos:"verb",phonetic:"/stɒp/"},
+  {en:"story",thai:"เรื่องราว",pos:"noun",phonetic:"/ˈstɔːri/"},
+  {en:"strong",thai:"แข็งแกร่ง",pos:"adj",phonetic:"/strɒŋ/"},
+  {en:"student",thai:"นักเรียน",pos:"noun",phonetic:"/ˈstjuːdnt/"},
+  {en:"study",thai:"เรียน / ศึกษา",pos:"verb/noun",phonetic:"/ˈstʌdi/"},
+  {en:"success",thai:"ความสำเร็จ",pos:"noun",phonetic:"/səkˈses/"},
+  {en:"suggest",thai:"แนะนำ",pos:"verb",phonetic:"/səˈdʒest/"},
+  {en:"support",thai:"สนับสนุน",pos:"verb/noun",phonetic:"/səˈpɔːrt/"},
+  // T
+  {en:"take",thai:"เอา / พา",pos:"verb",phonetic:"/teɪk/"},
+  {en:"talk",thai:"พูดคุย",pos:"verb/noun",phonetic:"/tɔːk/"},
+  {en:"teach",thai:"สอน",pos:"verb",phonetic:"/tiːtʃ/"},
+  {en:"technology",thai:"เทคโนโลยี",pos:"noun",phonetic:"/tekˈnɒlədʒi/"},
+  {en:"tell",thai:"บอก",pos:"verb",phonetic:"/tel/"},
+  {en:"think",thai:"คิด",pos:"verb",phonetic:"/θɪŋk/"},
+  {en:"time",thai:"เวลา",pos:"noun",phonetic:"/taɪm/"},
+  {en:"tired",thai:"เหนื่อย",pos:"adj",phonetic:"/ˈtaɪərd/"},
+  {en:"together",thai:"ด้วยกัน",pos:"adv",phonetic:"/təˈɡeðər/"},
+  {en:"travel",thai:"เดินทาง",pos:"verb/noun",phonetic:"/ˈtrævl/"},
+  {en:"true",thai:"จริง",pos:"adj",phonetic:"/truː/"},
+  {en:"try",thai:"พยายาม",pos:"verb",phonetic:"/traɪ/"},
+  {en:"turn",thai:"หมุน / เปลี่ยน",pos:"verb",phonetic:"/tɜːrn/"},
+  // U
+  {en:"understand",thai:"เข้าใจ",pos:"verb",phonetic:"/ˌʌndərˈstænd/"},
+  {en:"use",thai:"ใช้",pos:"verb",phonetic:"/juːz/"},
+  {en:"usually",thai:"โดยปกติ",pos:"adv",phonetic:"/ˈjuːʒuəli/"},
+  // V
+  {en:"view",thai:"มุมมอง / ทิวทัศน์",pos:"noun",phonetic:"/vjuː/"},
+  {en:"voice",thai:"เสียง",pos:"noun",phonetic:"/vɔɪs/"},
+  {en:"volunteer",thai:"อาสาสมัคร",pos:"noun/verb",phonetic:"/ˌvɒlənˈtɪər/"},
+  // W
+  {en:"wait",thai:"รอ",pos:"verb",phonetic:"/weɪt/"},
+  {en:"walk",thai:"เดิน",pos:"verb",phonetic:"/wɔːk/"},
+  {en:"want",thai:"ต้องการ",pos:"verb",phonetic:"/wɒnt/"},
+  {en:"watch",thai:"ดู / นาฬิกา",pos:"verb/noun",phonetic:"/wɒtʃ/"},
+  {en:"water",thai:"น้ำ",pos:"noun",phonetic:"/ˈwɔːtər/"},
+  {en:"week",thai:"สัปดาห์",pos:"noun",phonetic:"/wiːk/"},
+  {en:"wide",thai:"กว้าง",pos:"adj",phonetic:"/waɪd/"},
+  {en:"win",thai:"ชนะ",pos:"verb",phonetic:"/wɪn/"},
+  {en:"woman",thai:"ผู้หญิง",pos:"noun",phonetic:"/ˈwʊmən/"},
+  {en:"wonder",thai:"สงสัย / มหัศจรรย์",pos:"verb/noun",phonetic:"/ˈwʌndər/"},
+  {en:"word",thai:"คำ",pos:"noun",phonetic:"/wɜːrd/"},
+  {en:"work",thai:"ทำงาน",pos:"verb/noun",phonetic:"/wɜːrk/"},
+  {en:"world",thai:"โลก",pos:"noun",phonetic:"/wɜːrld/"},
+  {en:"worry",thai:"กังวล",pos:"verb",phonetic:"/ˈwʌri/"},
+  {en:"write",thai:"เขียน",pos:"verb",phonetic:"/raɪt/"},
+  {en:"wrong",thai:"ผิด",pos:"adj",phonetic:"/rɒŋ/"},
+  // Y-Z
+  {en:"year",thai:"ปี",pos:"noun",phonetic:"/jɪr/"},
+  {en:"young",thai:"อายุน้อย",pos:"adj",phonetic:"/jʌŋ/"},
+];
+
+// ══ STATE ══
+let mode       = 'thai-to-en';
+let deck       = [];
+let current    = 0;
+let totalCorrect = 0;
+let totalWrong   = 0;
+let hintUsed     = false;
+let answered     = false;
+let missedWords  = [];
+
+// ══ INIT ══
+function buildDeck() {
+  deck = [...ALL_WORDS].sort(() => Math.random() - 0.5);
+  current = 0; totalCorrect = 0; totalWrong = 0;
+  missedWords = []; answered = false;
+  updateStats();
+  showWord();
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-tab').forEach((t,i) => {
+    t.classList.toggle('active', ['thai-to-en','en-to-thai','shuffle'][i] === m);
+  });
+  buildDeck();
+}
+
+function showWord() {
+  if (current >= deck.length) { showScore(); return; }
+  const w = deck[current];
+  const isThaiQ = (mode === 'thai-to-en') || (mode === 'shuffle' && Math.random() > 0.5);
+
+  document.getElementById('question-label').textContent =
+    isThaiQ ? 'What is the English word?' : 'แปลคำนี้เป็นภาษาไทย';
+  document.getElementById('display-word').textContent =
+    isThaiQ ? w.thai : w.en;
+  document.getElementById('pos-badge').textContent = w.pos;
+
+  const phonEl = document.getElementById('phonetic-hint');
+  phonEl.textContent = w.phonetic;
+  phonEl.style.display = 'none';
+
+  document.getElementById('word-counter').textContent =
+    `Word ${current+1} of ${deck.length}`;
+  document.getElementById('progress-bar').style.width =
+    `${Math.round((current / deck.length) * 100)}%`;
+
+  const inp = document.getElementById('answer-input');
+  inp.value = '';
+  inp.className = '';
+  inp.disabled = false;
+  inp.placeholder = isThaiQ ? 'Type the English word…' : 'พิมพ์คำแปลภาษาไทย…';
+  inp.focus();
+
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('btn-next').style.display = 'none';
+  hintUsed = false; answered = false;
+
+  // store isThaiQ on card
+  document.getElementById('quiz-card').dataset.thaiQ = isThaiQ ? '1' : '0';
+}
+
+function checkAnswer() {
+  if (answered) { nextWord(); return; }
+  const w     = deck[current];
+  const inp   = document.getElementById('answer-input');
+  const raw   = inp.value.trim();
+  if (!raw) return;
+
+  const isThaiQ   = document.getElementById('quiz-card').dataset.thaiQ === '1';
+  const correct   = isThaiQ ? w.en : w.thai;
+  const userLower = raw.toLowerCase();
+  const corrLower = correct.toLowerCase();
+
+  // Accept any variant that appears in the correct string (comma-/slash-separated)
+  const variants  = corrLower.split(/[,\/|]/).map(s => s.trim());
+  const isRight   = variants.some(v => userLower === v || levenshtein(userLower, v) <= 1);
+
+  const fb = document.getElementById('feedback');
+
+  if (isRight) {
+    inp.classList.add('correct');
+    fb.className = 'feedback correct';
+    fb.innerHTML = `✅ Correct! <span style="opacity:.7">${correct}</span>`;
+    if (!hintUsed) totalCorrect++;
+    else { totalCorrect++; } // still mark correct
+  } else {
+    inp.classList.add('wrong');
+    fb.className = 'feedback wrong';
+    fb.innerHTML = `❌ Wrong — the answer is: <b>${correct}</b>`;
+    totalWrong++;
+    missedWords.push({ thai: w.thai, en: w.en });
+  }
+
+  document.getElementById('phonetic-hint').style.display = 'block';
+  document.getElementById('btn-next').style.display = 'block';
+  inp.disabled = true;
+  answered = true;
+  updateStats();
+}
+
+function nextWord() {
+  current++;
+  showWord();
+}
+
+function skipWord() {
+  if (answered) return;
+  const w = deck[current];
+  totalWrong++;
+  missedWords.push({ thai: w.thai, en: w.en });
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback wrong';
+  const isThaiQ = document.getElementById('quiz-card').dataset.thaiQ === '1';
+  fb.innerHTML = `⏭ Skipped — answer was: <b>${isThaiQ ? w.en : w.thai}</b>`;
+  document.getElementById('answer-input').disabled = true;
+  document.getElementById('btn-next').style.display = 'block';
+  document.getElementById('phonetic-hint').style.display = 'block';
+  answered = true;
+  updateStats();
+}
+
+function showHint() {
+  if (answered) return;
+  const w = deck[current];
+  const isThaiQ = document.getElementById('quiz-card').dataset.thaiQ === '1';
+  const correct = isThaiQ ? w.en : w.thai;
+  // Reveal first letter + underscores
+  const hint = correct.split('').map((c, i) => i === 0 ? c : (c === ' ' ? ' ' : '_')).join('');
+  document.getElementById('phonetic-hint').style.display = 'block';
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback wrong';
+  fb.innerHTML = `💡 Hint: <b>${hint}</b>`;
+  hintUsed = true;
+}
+
+function updateStats() {
+  document.getElementById('stat-correct').textContent = totalCorrect;
+  document.getElementById('stat-wrong').textContent   = totalWrong;
+  document.getElementById('stat-left').textContent    = deck.length - current;
+}
+
+// ── Levenshtein distance (typo tolerance = 1) ──
+function levenshtein(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({length: m+1}, (_,i) => Array.from({length: n+1}, (_,j) => i === 0 ? j : j === 0 ? i : 0));
+  for (let i = 1; i <= m; i++)
+    for (let j = 1; j <= n; j++)
+      dp[i][j] = a[i-1] === b[j-1] ? dp[i-1][j-1] : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
+  return dp[m][n];
+}
+
+// ── Score screen ──
+function showScore() {
+  document.getElementById('quiz-card').style.display    = 'none';
+  document.getElementById('score-screen').style.display = 'block';
+  document.querySelectorAll('.mode-tabs, .progress-wrap').forEach(e => e.style.opacity = '0.3');
+
+  const total = totalCorrect + totalWrong;
+  const pct   = total ? Math.round((totalCorrect / total) * 100) : 0;
+  document.getElementById('sc-correct').textContent = totalCorrect;
+  document.getElementById('sc-wrong').textContent   = totalWrong;
+  document.getElementById('sc-pct').textContent     = pct + '%';
+  document.getElementById('progress-bar').style.width = '100%';
+
+  let emoji = '🎉', sub = 'Outstanding!';
+  if (pct < 50) { emoji = '📖'; sub = 'Keep studying — you got this!'; }
+  else if (pct < 70) { emoji = '💪'; sub = 'Good effort! Review the missed words.'; }
+  else if (pct < 90) { emoji = '⭐'; sub = 'Great job! Almost perfect.'; }
+  document.getElementById('score-emoji').textContent = emoji;
+  document.getElementById('score-sub').textContent   = sub;
+
+  // Missed words list
+  const ml = document.getElementById('missed-list');
+  if (missedWords.length) {
+    ml.innerHTML = `<h3>Words to review (${missedWords.length})</h3>` +
+      missedWords.map(w => `
+        <div class="missed-item">
+          <span class="missed-thai">${w.thai}</span>
+          <span class="missed-en">${w.en}</span>
+        </div>`).join('');
+  } else {
+    ml.innerHTML = `<p style="color:var(--correct);text-align:center;margin-top:12px">🏆 Perfect – no missed words!</p>`;
+  }
+}
+
+function restart() {
+  document.getElementById('quiz-card').style.display    = 'flex';
+  document.getElementById('score-screen').style.display = 'none';
+  document.querySelectorAll('.mode-tabs, .progress-wrap').forEach(e => e.style.opacity = '1');
+  buildDeck();
+}
+
+// ── Enter key ──
+document.getElementById('answer-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') checkAnswer();
+});
+
+// ── Start ──
+buildDeck();
+</script>
+</body>
+</html>
